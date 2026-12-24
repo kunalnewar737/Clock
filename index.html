@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Clock">
 <meta name="theme-color" content="#000000">
 <style>
-:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--h:100vh}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
@@ -40,6 +40,20 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area
 nav button{flex:1;height:54px;border-radius:28px;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav .on{color:#ff9f0a;background:#ffffff1f}
 nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* positions measured from the top of an 852pt-tall iPhone screen */
+#watch{position:relative}
+#timeBox{position:absolute;left:0;right:0;top:calc(var(--h)*245/852 - 60px);height:120px}
+#btns{position:absolute;left:0;right:0;top:calc(var(--h)*432/852 - 42px);padding:0 16px}
+.round,.round:disabled{border:0;box-shadow:none}
+.round:disabled{color:#98989d}
+.go{background:#132915;box-shadow:none;color:#66cf6a}
+.stop{box-shadow:none}
+#dots{position:absolute;left:0;right:0;top:calc(var(--h)*432/852 - 4px);display:flex;justify-content:center;gap:9px;pointer-events:none}
+#dots i{width:8px;height:8px;border-radius:50%;background:#77777a}
+#dots i:first-child{background:#fff}
+#laps{position:absolute;left:0;right:0;bottom:0;top:calc(var(--h)*490/852);border-top-width:.5px}
+nav{position:absolute;top:calc(var(--h)*767/852);bottom:auto;width:calc(100% - 42px);max-width:388px}
+#pad{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
 </style>
 </head>
 <body>
@@ -55,18 +69,27 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;st
     <button class="round" id="left" disabled>Lap</button>
     <button class="round go" id="right">Start</button>
   </div>
+  <div id="dots"><i></i><i></i></div>
   <ul id="laps"></ul>
   <nav>
-    <button id="world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg>World Clock</button>
-    <button><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.500 1.500M3 6l3.500-3M21 6l-3.500-3"/></svg>Alarm</button>
-    <button class="on" id="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="8"/><path d="M12 13.500V9M9.500 2.500h5M12 2.500v3M18.500 6.500l1.500-1.500"/></svg>Stopwatch</button>
-    <button id="trigger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="2.500 2.200"/><path d="M12 12L8 8"/></svg>Timer</button>
+    <button id="world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18M5 6.500c4 2.500 10 2.500 14 0M5 17.500c4-2.500 10-2.500 14 0"/></svg>World Clock</button>
+    <button><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.500" style="fill:currentColor"/><path d="M12 8v5H8" style="stroke:#222"/><path d="M3 6l3.500-3M21 6l-3.500-3" style="stroke-width:3"/></svg>Alarms</button>
+    <button class="on" id="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="9" style="fill:currentColor"/><path d="M12 13V8" style="stroke:#222"/><path d="M12 2v2M18.500 6.500L20 5" style="stroke-width:2.500"/></svg>Stopwatch</button>
+    <button id="trigger"><svg viewBox="0 0 24 24"><path d="M12 7V3a9 9 0 1 1-7 3.500"/><path d="M12 12.500L8 9" style="stroke-width:3"/></svg>Timers</button>
   </nav>
 </section>
 
 <script>
 const $=id=>document.getElementById(id);
 let entry='',secret=0,armed=false;
+
+// Installed iOS web apps can report a short viewport, so use the real screen height
+function fit(){
+  const h=navigator.standalone?screen.height:innerHeight;
+  document.documentElement.style.setProperty('--h',h+'px');
+  document.documentElement.style.height=h+'px';
+}
+addEventListener('resize',fit);fit();
 
 // Number entry
 ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k=>{
