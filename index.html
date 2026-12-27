@@ -91,6 +91,9 @@ function fit(){
 }
 addEventListener('resize',fit);fit();
 
+// Offline support when self-hosted (needs sw.js beside index.html)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 // Number entry
 ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k=>{
   const b=document.createElement('button');
